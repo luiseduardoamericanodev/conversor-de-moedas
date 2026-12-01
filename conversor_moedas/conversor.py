@@ -20,7 +20,9 @@ def buscar_cotacao(moeda_origem: str, moeda_destino: str):
         chave = par.replace("-", "")
         taxa = float(dados[chave]["bid"])
         return taxa
-    except (requests.RequestException, KeyError, ValueError):
+    except (requests.RequestException, KeyError, ValueError) as erro:
+        # mostra o motivo do erro no log, para eu saber o que deu errado
+        print("erro ao buscar cotação:", repr(erro))
         return None
 
 
