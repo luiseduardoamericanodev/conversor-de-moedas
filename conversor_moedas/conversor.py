@@ -1,29 +1,38 @@
+import os
 import requests
 
 # api gratuita de cotações
 URL_BASE = "https://economia.awesomeapi.com.br/last"
 
 
+CHAVE_API = os.environ.get("AWESOMEAPI_KEY")
+
+
 def buscar_cotacao(moeda_origem: str, moeda_destino: str):
-    # devolve quanto vale 1 unidade da moeda de origem na moeda de destino
-    # ex: buscar_cotacao("USD", "BRL") -> 5.4
-    # se der erro (sem internet, par que não existe) devolve None
+    # devolve (taxa, erro): quanto vale 1 unidade da moeda de origem na de destino
+    # ex: buscar_cotacao("USD", "BRL") -> (5.4, None)
+    # se der erro (sem internet, par que não existe) devolve (None, "motivo do erro")
     par = f"{moeda_origem}-{moeda_destino}"
     url = f"{URL_BASE}/{par}"
 
+    # se tiver chave, manda junto no cabeçalho da requisição
+    cabecalho = {}
+    if CHAVE_API:
+        cabecalho["x-api-key"] = CHAVE_API
+
     try:
-        resposta = requests.get(url, timeout=5)
+        resposta = requests.get(url, headers=cabecalho, timeout=10)
         resposta.raise_for_status()
         dados = resposta.json()
 
         # a api devolve a chave sem o hífen, ex: "USDBRL"
         chave = par.replace("-", "")
         taxa = float(dados[chave]["bid"])
-        return taxa
+        return taxa, None
     except (requests.RequestException, KeyError, ValueError) as erro:
-        # mostra o motivo do erro no log, para eu saber o que deu errado
+        # guarda o motivo do erro para mostrar na tela e no log
         print("erro ao buscar cotação:", repr(erro))
-        return None
+        return None, repr(erro)
 
 
 def converter(valor: float, taxa: float) -> float:
