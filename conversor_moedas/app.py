@@ -4,8 +4,7 @@ import streamlit as st
 from streamlit.runtime.scriptrunner import get_script_run_ctx
 from conversor import buscar_cotacao, converter, registrar_historico
 
-# se eu der play direto no VS Code, o streamlit ainda não está rodando.
-# aí o programa abre sozinho com "streamlit run" e encerra esta execução
+
 if get_script_run_ctx(suppress_warning=True) is None:
     try:
         subprocess.run([sys.executable, "-m", "streamlit", "run", __file__])
@@ -37,10 +36,11 @@ if st.button("Converter"):
     if origem == destino:
         st.warning("Escolha moedas diferentes para fazer a conversão.")
     else:
-        taxa = buscar_cotacao(origem, destino)
+        taxa, erro = buscar_cotacao(origem, destino)
 
         if taxa is None:
             st.error("Não foi possível buscar a cotação. Verifique sua internet ou tente outro par de moedas.")
+            st.caption(f"Detalhe técnico: {erro}")
         else:
             resultado = converter(valor, taxa)
 
